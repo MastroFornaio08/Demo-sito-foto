@@ -13,7 +13,7 @@ L'obiettivo è semplice: un posto pulito, elegante e facile da aggiornare, che p
 | Struttura e SEO | **Next.js 16** (App Router, TypeScript) | Pagine statiche velocissime, metadata e sitemap automatici, pronto per crescere |
 | Stile | **Tailwind CSS v4** | Design system coerente, zero CSS dispersivo |
 | Animazioni | **Motion** (ex Framer Motion) | Reveal morbidi, parallax del collage, anteprima progetti che segue il cursore, transizioni tra pagine. Rispetta `prefers-reduced-motion` |
-| Immagini fluide | **next/image** + **sharp** | Formati AVIF/WebP, dimensioni responsive, lazy loading, nessun salto di layout |
+| Immagini fluide | **next/image** + **sharp** | Dimensioni responsive e lazy loading con Vercel; in export statico (Cloudflare) le foto vengono compresse in build con `npm run optimize:images` |
 | Contenuti | **MDX + frontmatter** | Un progetto = un file. Per aggiungerne uno basta creare un `.mdx`: niente database, niente pannelli complicati |
 | Font | **Instrument Serif** + **Inter** via `next/font` | Coppia editoriale, caricata e ottimizzata in automatico |
 
@@ -114,31 +114,59 @@ Consigli: foto in orizzontale/verticale già ritagliate bene, lato più lungo ~2
 
 ---
 
-## Pubblicazione e dominio
+## Pubblicazione e dominio (Cloudflare Pages, gratuito)
 
-### Hosting consigliato: Vercel (piano Hobby, gratuito)
+Il sito è in **export statico** (`output: "export"`): `npm run build` genera la cartella `out/` con HTML, CSS, JS e immagini, senza bisogno di un server Node. Si pubblica su **Cloudflare Pages**, gratuito anche per uso commerciale.
 
-1. Carica il progetto su un repository GitHub.
-2. Su [vercel.com](https://vercel.com) → *Add New → Project* → importa il repository.
-3. Framework rilevato: Next.js. Nessuna configurazione particolare.
-4. In *Settings → Environment Variables* aggiungi:
-   `NEXT_PUBLIC_SITE_URL = https://iltuodominio.it`
-5. Deploy. Ogni `git push` aggiornerà il sito.
+### Metodo consigliato: collegare GitHub
+
+1. Carica il progetto su GitHub (repo `MastroFornaio08/Demo-sito-foto`, già collegato come `origin`).
+2. Su [dash.cloudflare.com](https://dash.cloudflare.com) → *Workers & Pages* → *Create* → *Pages* → *Connect to Git* → seleziona il repository.
+3. Impostazioni di build:
+   - **Framework preset**: `None` (o Next.js Static HTML Export)
+   - **Build command**: `npm run build`
+   - **Build output directory**: `out`
+   - **Environment variables**:
+     - `NEXT_PUBLIC_SITE_URL = https://iltuodominio.it`
+     - `NODE_VERSION = 22` (Next.js 16 richiede Node 20.9+)
+4. *Save and Deploy*. Ogni `git push` su `main` ripubblica il sito in automatico.
+
+### Metodo alternativo: caricamento diretto
+
+```powershell
+npm.cmd run build
+npx.cmd wrangler pages deploy out --project-name demo-sito-foto
+```
 
 ### Dominio personalizzato
 
-- Registra il dominio (es. `giuseppeditommaso.it`) su **Cloudflare Registrar** (prezzo di costo, rinnovo trasparente) oppure Namecheap/Porkbun.
-- In Vercel → *Settings → Domains* → aggiungi il dominio e segui i record DNS indicati (di solito `A` verso Vercel e `CNAME www`).
-- Aggiorna `NEXT_PUBLIC_SITE_URL` e il fallback in `src/content/site.ts` con il dominio definitivo.
+- Se il dominio è su Cloudflare (consigliato: lo registri lì al prezzo di costo), in *Pages → progetto → Custom domains* → *Set up a domain*: DNS e certificato SSL sono automatici.
+- Se il dominio è presso un altro registrar, aggiungi i record indicati (di solito `CNAME` verso `tuoprogetto.pages.dev`) oppure sposta i nameserver su Cloudflare.
+- Aggiorna `NEXT_PUBLIC_SITE_URL` e il fallback in `src/content/site.ts` con il dominio definitivo, poi rilancia il deploy.
+
+### Immagini
+
+Senza il server Next, le immagini vengono servite così come sono. Dopo aver aggiunto o sostituito foto in `public/images`, esegui:
+
+```powershell
+npm.cmd run optimize:images
+```
+
+Lo script comprime e ridimensiona i file (max 2000 px, JPG qualità 78) mantenendo gli stessi nomi. In alternativa si può attivare Cloudflare Images (a pagamento) con un loader personalizzato.
+
+### Pagamenti con Stripe
+
+- **Per farti pagare un cliente** (vendita del sito): crea un *Payment Link* o una fattura dalla dashboard Stripe e inviala. Nessun codice, nessuna funzione server. Commissione ~1,5% + 0,25 € su carte UE.
+- **Per vendere guide/prodotti dal sito**: *Stripe Payment Link* o *Stripe Checkout* (link ospitato) funzionano anche senza backend; per webhook e consegna file protetta si può usare una *Pages Function* / Worker Cloudflare oppure un servizio come Lemon Squeezy (che gestisce anche IVA UE).
 
 ### Costi indicativi
 
 | Voce | Costo |
 | --- | --- |
-| Vercel Hobby | 0 € |
+| Cloudflare Pages | 0 € (anche uso commerciale) |
 | Dominio `.it` | ~10–15 € / anno |
-| Database | 0 € fino a quando non serve (piano free Supabase/Neon) |
-| Email transazionali | 0 € fino a 3.000/mese (Resend free) |
+| Stripe | 0 € fissi + ~1,5% + 0,25 € per transazione |
+| Database (quando servirà) | 0 € con Supabase/Neon free tier |
 
 In sintesi: si parte con **il solo costo del dominio**.
 
@@ -146,7 +174,7 @@ In sintesi: si parte con **il solo costo del dominio**.
 
 ## Prossimi passi (quando serviranno)
 
-- **Modulo di contatto**: Server Action + [Resend](https://resend.com) (piano free) con protezione antispam. Oggi c'è `mailto:` + copia email.
+- **Modulo di contatto**: con un sito statico non ci sono Server Actions; si usa un servizio come Formspree o una Cloudflare Pages Function che invia via [Resend](https://resend.com) (piano free). Oggi c'è `mailto:` + copia email.
 - **Database**: [Supabase](https://supabase.com) (Postgres + Auth + Storage, free tier) oppure Neon + Drizzle ORM. Utile per prodotti digitali, guide, download protetti, newsletter.
 - **CMS**: se preferisci modificare i contenuti da un'interfaccia grafica, si può collegare Sanity (free) mantenendo le stesse pagine.
 - **Guide e prodotti digitali**: contenuti in MDX + checkout Stripe / Lemon Squeezy e download tramite link firmati.
