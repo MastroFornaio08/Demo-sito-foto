@@ -1,69 +1,116 @@
-import Image from "next/image";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { Hero } from "@/components/hero";
+import { Collage } from "@/components/collage";
+import { ContactBand } from "@/components/contact-band";
+import { ProjectList } from "@/components/project-list";
+import { Reveal } from "@/components/reveal";
+import { SectionLabel } from "@/components/section-label";
+import { getAllProjects } from "@/lib/projects";
 
-export default function Home() {
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
+
+export default function HomePage() {
+  const projects = getAllProjects().map(
+    ({ slug, title, tagline, category, year, cover, coverAlt }) => ({
+      slug,
+      title,
+      tagline,
+      category,
+      year,
+      cover,
+      coverAlt,
+    }),
+  );
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <Hero />
+
+      <Collage />
+
+      {/* 01 — Chi sono */}
+      <section className="container-x py-24 sm:py-32">
+        <div className="grid gap-10 md:grid-cols-12">
+          <div className="md:col-span-4">
+            <Reveal>
+              <SectionLabel index="01" label="Chi sono" />
+            </Reveal>
+          </div>
+
+          <div className="md:col-span-8">
+            <Reveal>
+              <h2 className="max-w-3xl font-display text-[clamp(2.2rem,4.6vw,4.2rem)] leading-[1.02] tracking-[-0.02em]">
+                Chiarezza, ordine e un po&apos; di{" "}
+                <em className="text-accent">curiosità.</em>
+              </h2>
+            </Reveal>
+
+            <Reveal delay={0.1}>
+              <div className="mt-8 grid gap-8 sm:grid-cols-2">
+                <p className="text-base leading-relaxed text-ink-soft">
+                  Non mi piace complicare le cose. Mi piace farle funzionare,
+                  spiegarle bene e lasciarle respirare. Lavoro su progetti
+                  diversi tra loro — alcuni creativi, altri tecnici, altri
+                  ancora solo un modo per guardare il mondo con attenzione — ma
+                  il filo che li unisce è sempre lo stesso: capire come stanno
+                  le cose e raccontarlo con onestà.
+                </p>
+                <p className="text-base leading-relaxed text-muted">
+                  Questo sito è il punto di raccolta di tutto questo. Non un
+                  curriculum, non un catalogo: un posto ordinato dove trovare i
+                  progetti, le storie e i contatti. Crescerà insieme a loro,
+                  una pagina alla volta.
+                </p>
+              </div>
+            </Reveal>
+
+            <Reveal delay={0.18}>
+              <Link
+                href="/chi-sono"
+                className="link-line mt-10 inline-flex items-center gap-2 text-sm font-medium"
+              >
+                Conoscimi meglio
+                <ArrowRight className="size-4" />
+              </Link>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* 02 — Progetti */}
+      <section className="container-x pb-24 sm:pb-32">
+        <div className="grid gap-8 md:grid-cols-12 md:items-end">
+          <div className="md:col-span-4">
+            <Reveal>
+              <SectionLabel index="02" label="Progetti" />
+            </Reveal>
+          </div>
+          <div className="md:col-span-8">
+            <Reveal>
+              <h2 className="font-display text-[clamp(2.2rem,4.6vw,4.2rem)] leading-[1.02] tracking-[-0.02em]">
+                Le realtà che sto <em className="text-accent">costruendo.</em>
+              </h2>
+            </Reveal>
+          </div>
+        </div>
+
+        <div className="mt-12 sm:mt-16">
+          <ProjectList projects={projects} />
+        </div>
+
+        <Reveal>
+          <p className="mt-6 text-sm text-muted">
+            Nuovi progetti in arrivo: guide, prodotti digitali e altre idee in
+            lavorazione.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+        </Reveal>
+      </section>
+
+      <ContactBand />
+    </>
   );
 }
