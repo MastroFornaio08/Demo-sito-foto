@@ -1,0 +1,11 @@
+{
+  // Sito in export statico: Cloudflare pubblica direttamente i file generati
+  // da `npm run build` nella cartella `out/`. Nessun server, nessun adapter.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "demo-sito-foto",
+  "compatibility_date": "2026-12-10",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}

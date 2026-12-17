@@ -114,34 +114,37 @@ Consigli: foto in orizzontale/verticale già ritagliate bene, lato più lungo ~2
 
 ---
 
-## Pubblicazione e dominio (Cloudflare Pages, gratuito)
+## Pubblicazione e dominio (Cloudflare, gratuito)
 
-Il sito è in **export statico** (`output: "export"`): `npm run build` genera la cartella `out/` con HTML, CSS, JS e immagini, senza bisogno di un server Node. Si pubblica su **Cloudflare Pages**, gratuito anche per uso commerciale.
+Il sito è in **export statico** (`output: "export"`): `npm run build` genera la cartella `out/` con HTML, CSS, JS e immagini, senza bisogno di un server Node. Si pubblica su **Cloudflare** (Pages o Workers con asset statici), gratuito anche per uso commerciale.
 
-### Metodo consigliato: collegare GitHub
+Il file `wrangler.jsonc` nella root configura Cloudflare per pubblicare **solo i file statici di `out/`**: niente OpenNext, niente server.
 
-1. Carica il progetto su GitHub (repo `MastroFornaio08/Demo-sito-foto`, già collegato come `origin`).
-2. Su [dash.cloudflare.com](https://dash.cloudflare.com) → *Workers & Pages* → *Create* → *Pages* → *Connect to Git* → seleziona il repository.
-3. Impostazioni di build:
-   - **Framework preset**: `None` (o Next.js Static HTML Export)
+### Se hai creato un Worker collegato a GitHub (Workers & Pages → Create → Connect to Git)
+
+1. Nelle impostazioni di build del Worker:
    - **Build command**: `npm run build`
-   - **Build output directory**: `out`
+   - **Deploy command**: `npx wrangler deploy`
+   - **Root directory**: lascia vuota (o `/`)
    - **Environment variables**:
      - `NEXT_PUBLIC_SITE_URL = https://iltuodominio.it`
      - `NODE_VERSION = 22` (Next.js 16 richiede Node 20.9+)
-4. *Save and Deploy*. Ogni `git push` su `main` ripubblica il sito in automatico.
+2. Se nei settings compare *Output directory*: imposta `out` (Wrangler usa comunque `wrangler.jsonc`).
+3. *Save and Deploy*. Ogni `git push` su `main` ripubblica il sito in automatico.
+
+In alternativa, se avevi già creato un **Pages** project: *Build command* `npm run build`, *Build output directory* `out`, stesse variabili d'ambiente.
 
 ### Metodo alternativo: caricamento diretto
 
 ```powershell
 npm.cmd run build
-npx.cmd wrangler pages deploy out --project-name demo-sito-foto
+npm.cmd run deploy
 ```
 
 ### Dominio personalizzato
 
-- Se il dominio è su Cloudflare (consigliato: lo registri lì al prezzo di costo), in *Pages → progetto → Custom domains* → *Set up a domain*: DNS e certificato SSL sono automatici.
-- Se il dominio è presso un altro registrar, aggiungi i record indicati (di solito `CNAME` verso `tuoprogetto.pages.dev`) oppure sposta i nameserver su Cloudflare.
+- Se il dominio è su Cloudflare (consigliato: lo registri lì al prezzo di costo), nel progetto → *Settings → Domains & Routes* → *Add custom domain*: DNS e certificato SSL sono automatici.
+- Se il dominio è presso un altro registrar, aggiungi i record indicati (di solito `CNAME` verso `demo-sito-foto.<tuoaccount>.workers.dev`) oppure sposta i nameserver su Cloudflare.
 - Aggiorna `NEXT_PUBLIC_SITE_URL` e il fallback in `src/content/site.ts` con il dominio definitivo, poi rilancia il deploy.
 
 ### Immagini
